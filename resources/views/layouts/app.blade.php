@@ -340,6 +340,46 @@
                 filterToggle.querySelector('.filter-toggle__icon').textContent = open ? '−' : '+';
             });
         }
+
+        // Scroll reveal: small IntersectionObserver, no library, no layout shift.
+        if ('IntersectionObserver' in window) {
+            var revealSelector = [
+                '.reveal-on-scroll',
+                '.home-proof__inner',
+                '.home-section__heading',
+                '.home-category',
+                '.home-step',
+                '.home-safety__visual',
+                '.home-safety__copy',
+                '.home-cta__inner',
+                '.info-card',
+                '.grid > .item',
+                '.home-item-grid > .item',
+                '.notification-item'
+            ].join(',');
+            var revealTargets = document.querySelectorAll(revealSelector);
+
+            if (revealTargets.length) {
+                document.documentElement.classList.add('has-js');
+
+                var revealObserver = new IntersectionObserver(function(entries, observer) {
+                    entries.forEach(function(entry) {
+                        if (!entry.isIntersecting) return;
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    });
+                }, { rootMargin: '0px 0px -5% 0px', threshold: 0.08 });
+
+                revealTargets.forEach(function(el) {
+                    var index = el.parentElement
+                        ? Array.prototype.indexOf.call(el.parentElement.children, el)
+                        : 0;
+                    el.classList.add('reveal-on-scroll');
+                    el.style.setProperty('--reveal-delay', (Math.min(Math.max(index, 0), 4) * 70) + 'ms');
+                    revealObserver.observe(el);
+                });
+            }
+        }
     })();
     </script>
 
